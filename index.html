@@ -2,34 +2,78 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Xác nhận Key để tiếp tục</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác nhận Key</title>
     <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f4f9; }
-        .container { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
-        input { padding: 10px; width: 200px; border: 1px solid #ddd; border-radius: 4px; }
-        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f0f2f5; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 350px; }
+        h3 { color: #333; margin-bottom: 20px; }
+        input { padding: 12px; width: 100%; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; margin-bottom: 15px; font-size: 16px; }
+        button { padding: 12px; width: 100%; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.3s; }
+        button:hover { background: #0056b3; }
+        #message { color: #dc3545; margin-top: 15px; font-size: 14px; min-height: 20px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h3>Vui lòng nhập Key để lấy tài liệu</h3>
-        <input type="text" id="keyInput" placeholder="Nhập key tại đây...">
-        <button onclick="checkKey()">Xác nhận</button>
-        <p id="message" style="color: red;"></p>
-    </div>
 
-    <script>
-        function checkKey() {
-            const userKey = document.getElementById('keyInput').value;
-            const correctKey = "DAKWJDHAKJS"; // Thay đổi Key của bạn tại đây
-            const destinationLink = "https://azota.vn/de-thi/ld9glu"; // Thay link gốc của bạn
+<div class="container">
+    <h3>Nhập Key xác thực</h3>
+    <input type="text" id="keyInput" placeholder="Nhập mã bí mật...">
+    <button onclick="handleRedirect()">Tiếp tục</button>
+    <p id="message"></p>
+</div>
 
-            if (userKey === correctKey) {
-                window.location.href = destinationLink;
-            } else {
-                document.getElementById('message').innerText = "Key không đúng, vui lòng kiểm tra lại!";
-            }
+<script>
+    // --- CẤU HÌNH TẠI ĐÂY ---
+    const CONFIG = {
+        correctKey: "AIUWHDKX", // Thay Key của bạn vào đây
+        links: [
+            "https://azota.vn/de-thi/axp0tu",
+            "https://azota.vn/de-thi/ld9glu",
+            "https://azota.vn/de-thi/hiuyyh"
+            // Thêm bao nhiêu link tùy ý, cách nhau bằng dấu phẩy
+        ]
+    };
+
+    function handleRedirect() {
+        const inputKey = document.getElementById('keyInput').value.trim();
+        const message = document.getElementById('message');
+
+        // 1. Kiểm tra Key
+        if (inputKey !== CONFIG.correctKey) {
+            message.innerText = "Sai Key rồi! Vui lòng kiểm tra lại.";
+            return;
         }
-    </script>
+
+        // 2. Lấy danh sách link đã xem từ bộ nhớ trình duyệt (localStorage)
+        let seenLinks = JSON.parse(localStorage.getItem('seenLinks')) || [];
+
+        // 3. Lọc ra những link chưa xem
+        let availableLinks = CONFIG.links.filter(link => !seenLinks.includes(link));
+
+        // 4. Nếu đã xem hết sạch link, reset lại từ đầu
+        if (availableLinks.length === 0) {
+            seenLinks = [];
+            availableLinks = [...CONFIG.links];
+        }
+
+        // 5. Chọn ngẫu nhiên 1 link trong danh sách còn lại
+        const randomIndex = Math.floor(Math.random() * availableLinks.length);
+        const selectedLink = availableLinks[randomIndex];
+
+        // 6. Lưu link vừa chọn vào danh sách "đã xem"
+        seenLinks.push(selectedLink);
+        localStorage.setItem('seenLinks', JSON.stringify(seenLinks));
+
+        // 7. Chuyển hướng
+        message.style.color = "green";
+        message.innerText = "Chính xác! Đang chuyển hướng...";
+        
+        setTimeout(() => {
+            window.location.href = selectedLink;
+        }, 1000);
+    }
+</script>
+
 </body>
 </html>
